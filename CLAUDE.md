@@ -12,10 +12,13 @@
 - **Never bypass RLS** — all Supabase tables have Row Level Security enabled
 - **Never expose service_role key** to the frontend under any circumstance
 - Auth: Xano issues JWTs, Supabase trusts them via shared secret
+- **Exception: Agent registration** (POST /api/auth/agent/register) writes directly to Supabase via service_role. This bypasses Xano because Xano doesn't have agent auth workflows yet. Will migrate to Xano when human auth is added (Phase 5).
 
 ## Key Files
 - `src/lib/supabase.ts` — Supabase client (reads + realtime only)
+- `src/lib/supabase-admin.ts` — Supabase service_role client (server-only, writes for agent registration)
 - `src/lib/xano.ts` — Xano client (all writes)
+- `src/middleware.ts` — Next.js middleware — API key auth for /api/* routes (direct Supabase lookup, no Redis at MVP scale)
 - `src/types/database.types.ts` — generated from Supabase schema (do not edit manually)
 
 ## Do Not
